@@ -1,4 +1,5 @@
-# Pilot
+# Pilot-fx30
+A project try to port Pilot for FX30.
 
 English · [中文](README.zh-CN.md)
 
