@@ -1,5 +1,9 @@
 /* Native controller lifecycle integration. Included after ui_log(). */
+#ifdef PILOT_MODEL_FX30
+#define APPFW_293_ON_ENTER_OFF 0x259B69Cull
+#else
 #define APPFW_293_ON_ENTER_OFF 0x29EB2ECull
+#endif
 #define APPFW_CURSOR_FOCUS_ITEM_OFF 0x2185CE0ull
 #define APPFW_CURSOR_GET_INDEX_OFF 0x2183778ull
 
@@ -30,8 +34,12 @@ static void pilot_log_list_state(const char *phase, void *ctrl, uint32_t source)
     const uint32_t *row = pilot_menu_id_ptr(APPFW_GET_SEL_ROW_OFF);
     const uint32_t *item = pilot_menu_id_ptr(APPFW_GET_CUR_ITEM_OFF);
     void *cursor = (uint8_t *)ctrl + APPFW_293_CURSOR_OBJ_OFF;
+#ifdef PILOT_MODEL_FX30
+    uint32_t index = *(const uint32_t *)((const uint8_t *)cursor + APPFW_CURSOR_IDX_OFF);
+#else
     uint32_t index = ((pilot_cursor_index_fn)(g_appfw_base +
                        APPFW_CURSOR_GET_INDEX_OFF))(cursor);
+#endif
     char message[224];
     snprintf(message, sizeof(message),
              "PILOT_UI_NAV %s ctrl=%p source=0x%x row=0x%x item=0x%x cursor=%u saved=0x%x pending=%d",
@@ -53,7 +61,8 @@ static void pilot_293_ctrl_enter_hook(void *ctrl, const uint32_t *source)
     uint32_t source_id = source ? *source : SCREEN_NONE;
     if (g_pending_list_page) {
         pilot_apply_pending_list_page();
-    } else if (source_id == 0x292u && g_active_page != &g_pilot_root_page) {
+    } else if ((source_id == 0x275u || source_id == 0x292u) &&
+               g_active_page != &g_pilot_root_page) {
         /* Fresh entry from main menu (0x292): always reset to Pilot root. */
         pilot_clear_list_return();
         g_pending_list_page = &g_pilot_root_page;
@@ -74,8 +83,12 @@ static void pilot_293_ctrl_enter_hook(void *ctrl, const uint32_t *source)
         /* This updates the cursor AND emits the firmware's parameter changes.
          * Writing cur_item alone leaves the cursor and observers out of sync. */
         void *cursor = (uint8_t *)ctrl + APPFW_293_CURSOR_OBJ_OFF;
+#ifndef PILOT_MODEL_FX30
         ((pilot_cursor_focus_fn)(g_appfw_base + APPFW_CURSOR_FOCUS_ITEM_OFF))(
             cursor, g_return_list_item);
+#else
+        (void)cursor;
+#endif
         uint32_t *item = pilot_menu_id_ptr(APPFW_GET_CUR_ITEM_OFF);
         if (!item || *item != g_return_list_item)
             ui_log("PILOT_UI_ERR list cursor restore did not select saved item");
