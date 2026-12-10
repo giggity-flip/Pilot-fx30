@@ -54,7 +54,7 @@
     },
     "fx30": {
       "camera": "Sony ILME-FX30",
-      "firmware": "unknown",
+      "firmware": "6.01",
       "build_macro": "PILOT_MODEL_FX30",
       "dso_soname": "pilot_fx30.so",
       "dso_path": "/usr/lib/pilot_fx30.so",

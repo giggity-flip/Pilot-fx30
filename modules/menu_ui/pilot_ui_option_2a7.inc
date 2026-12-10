@@ -1,15 +1,7 @@
-/* Native 0x2A7 (scr7001_1005) generic option picker integration.
- * Included by pilot_menu_ui.c after ui_log() and helper declarations. */
+/* Native option picker (scr7001_1005) integration.
+ * Included by pilot_menu_ui.c after ui_log() and helper declarations.
+ * Per-model offsets live in targets/<model>.h. */
 
-#ifdef PILOT_MODEL_FX30
-#define PILOT_OPT_SCREEN_ID        0x289u
-/* FX30 stock setting groups are 0..0x4B7 and 0x4B8..0x4BA are invalid sentinels
- * checked by slot 192 (0x1dbcec0). Use 0x536 (same as A6700), safely above 0x4BA. */
-#define PILOT_OPT_GROUP_ID         0x536u
-#else
-#define PILOT_OPT_SCREEN_ID        0x2A7u
-#define PILOT_OPT_GROUP_ID         0x536u
-#endif
 #define PILOT_OPT_CHOICE_KEY_BASE  0x2000u
 #define PILOT_OPT_CHOICES_MAX      16u
 #define PILOT_LIST_VAL_KEY_BASE    0x2020u
@@ -17,52 +9,6 @@
 #define PILOT_RID_OPT_TITLE        0x02FFFF04u
 #define PILOT_RID_OPT_CHOICE_BASE  0x02FFFF60u
 #define PILOT_RID_LIST_VAL_BASE    0x02FFFF80u
-
-#ifdef PILOT_MODEL_FX30
-/* Sony ILME-FX30 6.01 appFw.so offsets for 0x289 (scr7001_1005) option picker */
-#define APPFW_STOCK_OPT_DESC_OFF   0x43769E8ull /* group 0x5 2-row 0x289 descriptor (0xA0 B) */
-#define APPFW_STOCK_OPT_ROW_OFF    0x43790F8ull /* group 0x5 row[0] template (0x98 B) */
-#define APPFW_OPT_DESC_SIZE        0xA0ull
-#define APPFW_OPT_ROW_SIZE         0x98ull
-
-#define APPFW_ACCESSOR_VTABLE_OFF  0x431A878ull /* GOT 0x470CC70 -> +0x10 has 295 slots */
-#define APPFW_ACCESSOR_HEADER_QWS  2u
-#define APPFW_ACCESSOR_SLOTS       295u
-
-#define APPFW_ACC_SLOT_GET_GROUP_DESC   2u
-#define APPFW_ACC_SLOT_GET_ROW_DESC     4u
-#define APPFW_ACC_SLOT_IS_ROW_VISIBLE   49u
-#define APPFW_ACC_SLOT_GET_SETTING_VAL  72u
-#define APPFW_ACC_SLOT_ITEM_TO_GROUP    84u
-#define APPFW_ACC_SLOT_GET_ROW_STRUCT   189u
-#define APPFW_ACC_SLOT_GET_GROUP_STRUCT 192u
-
-#define APPFW_GOT_2A7_CONFIRM      0x47CA3C8ull /* -> 0x247a28c */
-#define APPFW_2A7_GET_FOCUSED_OFF  0x2479E9Cull /* returns const uint32_t * */
-#define APPFW_2A7_CLOSE_OFF        0x247A204ull /* closes 0x289 back to caller screen */
-#else
-/* ILCE-6700 2.00 appFw.so offsets for 0x2A7 option picker */
-#define APPFW_STOCK_OPT_DESC_OFF   0x4BE5F58ull /* group 0x33B On/Off descriptor (0xB0 B) */
-#define APPFW_STOCK_OPT_ROW_OFF    0x4BB14F8ull /* group 0x33B row[0] template (0xA0 B) */
-#define APPFW_OPT_DESC_SIZE        0xB0ull
-#define APPFW_OPT_ROW_SIZE         0xA0ull
-
-#define APPFW_ACCESSOR_VTABLE_OFF  0x4B4DBD0ull /* GOT 0x4E5B430 -> +0x10 has 313 slots */
-#define APPFW_ACCESSOR_HEADER_QWS  2u
-#define APPFW_ACCESSOR_SLOTS       313u
-
-#define APPFW_ACC_SLOT_GET_GROUP_DESC   2u
-#define APPFW_ACC_SLOT_GET_ROW_DESC     4u
-#define APPFW_ACC_SLOT_IS_ROW_VISIBLE   50u
-#define APPFW_ACC_SLOT_GET_SETTING_VAL  82u
-#define APPFW_ACC_SLOT_ITEM_TO_GROUP    94u
-#define APPFW_ACC_SLOT_GET_ROW_STRUCT   203u
-#define APPFW_ACC_SLOT_GET_GROUP_STRUCT 206u
-
-#define APPFW_GOT_2A7_CONFIRM      0x4F19520ull /* -> 0x29ed258 */
-#define APPFW_2A7_GET_FOCUSED_OFF  0x29ECE68ull /* returns const uint32_t * */
-#define APPFW_2A7_CLOSE_OFF        0x29ED1D0ull /* closes 0x2A7 back to caller screen */
-#endif
 
 typedef void *(*accessor_ptr_fn)(void *self, uint32_t key);
 typedef uint32_t (*accessor_u32_fn)(void *self, uint32_t key);

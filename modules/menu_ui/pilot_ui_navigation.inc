@@ -1,13 +1,5 @@
-/* Native controller lifecycle integration. Included after ui_log(). */
-#ifdef PILOT_MODEL_FX30
-#define APPFW_293_ON_ENTER_OFF 0x259B69Cull
-#define APPFW_CURSOR_FOCUS_ITEM_OFF 0x1C95338ull
-#define APPFW_CURSOR_GET_INDEX_OFF 0x1C92DD0ull
-#else
-#define APPFW_293_ON_ENTER_OFF 0x29EB2ECull
-#define APPFW_CURSOR_FOCUS_ITEM_OFF 0x2185CE0ull
-#define APPFW_CURSOR_GET_INDEX_OFF 0x2183778ull
-#endif
+/* Native controller lifecycle integration. Included after ui_log().
+ * Per-model offsets live in targets/<model>.h. */
 
 typedef void (*pilot_ctrl_enter_fn)(void *ctrl, const uint32_t *source);
 typedef void (*pilot_cursor_focus_fn)(void *cursor, uint32_t item);

@@ -19,20 +19,11 @@
     "Jiritsu USB connection."
 
 #ifdef PILOT_MODEL_FX30
-#define PILOT_GROUP_ID 0x4B7u
-#define PILOT_MAIN_MENU_SCREEN_ID 0x275u
-#define PILOT_LIST_SCREEN_ID 0x277u
-#define PILOT_DETAIL_SCREEN_ID 0x1A8u
-#define DETAIL_DIM_FLAG_OFF 0x6ECu
-#define SCREEN_NONE 0x407u
+#include "targets/fx30.h"
 #else
-#define PILOT_GROUP_ID 0x535u
-#define PILOT_MAIN_MENU_SCREEN_ID 0x292u
-#define PILOT_LIST_SCREEN_ID 0x293u
-#define PILOT_DETAIL_SCREEN_ID 0x1C3u
-#define DETAIL_DIM_FLAG_OFF 0x8FCu
-#define SCREEN_NONE 0x42Bu
+#include "targets/a6700.h"
 #endif
+
 #define PILOT_ITEM_ID_BASE 0x1F00u
 #define PILOT_SUBITEM_ID_BASE 0x1F10u
 #define SCREEN_REP_MENU 0x2FFu
@@ -49,171 +40,6 @@
 #define PILOT_TEXT_SLOTS_MAX 4u
 #define PILOT_LIST_ITEMS_MAX 16u
 #define PILOT_PAGE_STACK_MAX 8u
-
-#ifdef PILOT_MODEL_FX30
-/* Sony ILME-FX30 appFw.so offsets */
-#define APPFW_GOT_MENU_TABLE 0x4759AD0ull
-#define APPFW_MENU_TABLE_OFF 0x3D27E88ull
-#define APPFW_MENU_TABLE_SIZE 0xF9C8ull
-#define APPFW_CUSTOM_GROUP_OFF 0xC248ull
-#define APPFW_CUSTOM_SLOT12_OFF 0xC378ull
-#define APPFW_CUSTOM_STOCK_COUNT 12u
-
-#define APPFW_STOCK_DESC_293_OFF 0x43A86B0ull
-#define APPFW_STOCK_ITEM_DESC_OFF 0x43A5F40ull
-#define APPFW_DESC_SIZE 0x50ull
-#define APPFW_DESC_COUNT_OFF 0x44ull
-#define APPFW_ITEM_ENTRY_SIZE 0x10ull
-#define APPFW_ITEM_DESC_SIZE 0xA0ull
-#define APPFW_ITEM_DESC_VIS_OFF 0x50ull
-#define APPFW_VISIBILITY_OK_OFF 0x1E34708ull
-#define APPFW_GOT_NONSETTING_ARRAY 0x47543B0ull
-#define APPFW_NONSETTING_ARRAY_OFF 0x48123D0ull
-#define APPFW_NONSETTING_ARRAY_COUNT 0x4F6u
-
-#define APPFW_GOT_PAGE_TABLE 0x46FA2E8ull
-#define APPFW_PAGE_TABLE_OFF 0x3D37850ull
-#define APPFW_PAGE_ENTRY_SIZE 0x58ull
-#define APPFW_PAGE_STOCK_COUNT 0x407u
-
-#define APPFW_GOT_LAYOUT_1C3 0x47C2270ull
-#define APPFW_LAYOUT_1C3_OFF 0x44F5938ull
-#define APPFW_LAYOUT_1C3_ITEMS 14u
-
-#define APPFW_GOT_CTRL_ITEMS_1C3 0x477A688ull
-#define APPFW_CTRL_ITEMS_1C3_OFF 0x42ADCE8ull
-#define APPFW_CTRL_ITEM_SIZE 0x28ull
-
-#define APPFW_GOT_LAYOUT_293 0x4714E28ull
-#define APPFW_LAYOUT_293_OFF 0x44D14A0ull
-#define APPFW_LAYOUT_293_ITEMS 20u
-
-#define APPFW_LAYOUT_ITEM_SIZE 0x58ull
-
-#define APPFW_VIEW_FACTORY_1C3_OFF 0x216C2BCull
-#define APPFW_CTRL_FACTORY_1C3_OFF 0x1F85C88ull
-#define APPFW_VIEW_FACTORY_293_OFF 0x212F288ull
-#define APPFW_CTRL_FACTORY_293_OFF 0x20067E4ull
-
-#define APPFW_GOT_BTN_CONFIRM 0x4799DC0ull /* -> 0x259b274 (slot 0x2f0) */
-#define APPFW_GOT_BTN_RIGHT   0x473EE48ull /* -> 0x259b568 (slot 0x1d0, cursor_next) */
-#define APPFW_GOT_BTN_LEFT    0x4793950ull /* -> 0x259b4d0 (slot 0x170, cursor_prev) */
-#define APPFW_GOT_BTN_BACK    0x47515F0ull /* -> 0x18981fc (slot 0x230, LEFT ev=0x6000f) */
-#define APPFW_GOT_BTN_BACK2   0x473E4A8ull /* -> 0x259b438 (slot 0x350, MENU -> generic_open(0x2e0)) */
-#define APPFW_GOT_BTN_BACK3   0x47380F0ull /* -> 0x18981ac (slot 0xbe8, touch back ev=0x60003) */
-#define APPFW_GOT_1C3_CONFIRM 0x47145A0ull
-#define APPFW_293_GET_FOCUSED_ITEM_OFF 0x259B0D0ull
-#define APPFW_GET_CUR_GROUP_OFF 0x29338E8ull
-#define APPFW_GET_SEL_ROW_OFF 0x2933938ull
-#define APPFW_GET_CUR_ITEM_OFF 0x2933988ull
-#define APPFW_MENU_ITEM_IS_NAVIGABLE_OFF 0x1DCB42Cull
-#define APPFW_MENU_ITEM_OPEN_OFF 0x1DCB4BCull
-#define APPFW_MENU_ITEM_RESOLVE_SCREEN_OFF 0x1DCAF48ull
-#define APPFW_293_GENERIC_OPEN_OFF 0x259B0E8ull
-#define PILOT_GENERIC_OPEN_SKIP 0x407u
-#define APPFW_293_CURSOR_OBJ_OFF 0x10F60ull
-#define APPFW_CURSOR_NEXT_OFF 0x1C951F0ull
-#define APPFW_CURSOR_PREV_OFF 0x1C95158ull
-#define APPFW_CURSOR_IDX_OFF 328ull
-#define APPFW_CURSOR_COUNT_OFF 336ull
-#define APPFW_GOT_ISNAV_TABLE 0x470CC70ull
-
-#define APPFW_GOT_SET_STRING_RID 0x47D0D48ull
-#define APPFW_GOT_SET_STRING_CSTR 0x47D0010ull
-#else
-/* ILCE-6700 2.00 appFw.so offsets */
-#define APPFW_GOT_MENU_TABLE 0x4EA8A68ull
-#define APPFW_MENU_TABLE_OFF 0x44B8AB0ull
-#define APPFW_MENU_TABLE_SIZE 0xF908ull
-#define APPFW_CUSTOM_GROUP_OFF 0xDE68ull /* 0x44C6918 - 0x44B8AB0 */
-#define APPFW_CUSTOM_SLOT12_OFF 0xDF98ull /* 0x44C6A48 - 0x44B8AB0 */
-#define APPFW_CUSTOM_STOCK_COUNT 12u
-
-/* Non-setting row template: 0x4BF0090（上一版 Pilot 行已确认在菜单中显示）。
- * 之前试 0x4C0F878 导致整个 Pilot 行消失，回退。*/
-#define APPFW_STOCK_DESC_293_OFF 0x4BF0090ull
-#define APPFW_STOCK_ITEM_DESC_OFF 0x4BF8828ull
-#define APPFW_DESC_SIZE 0x60ull
-#define APPFW_DESC_COUNT_OFF 0x50ull
-#define APPFW_ITEM_ENTRY_SIZE 0x10ull
-#define APPFW_ITEM_DESC_SIZE 0xB0ull
-#define APPFW_ITEM_DESC_VIS_OFF 0x58ull
-#define APPFW_VISIBILITY_OK_OFF 0x2351858ull
-#define APPFW_GOT_NONSETTING_TREE 0x4EA32E0ull
-#define APPFW_NONSETTING_TREE_OFF 0x8394BE0ull
-#define APPFW_TREE_INSERT_OFF 0x236C014ull
-
-#define APPFW_GOT_PAGE_TABLE 0x4E48818ull
-#define APPFW_PAGE_TABLE_OFF 0x44CA518ull
-#define APPFW_PAGE_ENTRY_SIZE 0x58ull
-#define APPFW_PAGE_STOCK_COUNT 0x42Cu
-
-#define APPFW_GOT_LAYOUT_1C3 0x4E4C8C8ull
-#define APPFW_LAYOUT_1C3_OFF 0x4FD7130ull
-#define APPFW_LAYOUT_1C3_ITEMS 13u
-
-#define APPFW_GOT_CTRL_ITEMS_1C3 0x4E9A470ull
-#define APPFW_CTRL_ITEMS_1C3_OFF 0x4AE9210ull
-#define APPFW_CTRL_ITEM_SIZE 0x28ull
-
-#define APPFW_GOT_LAYOUT_293 0x4E77818ull
-#define APPFW_LAYOUT_293_OFF 0x508C270ull
-#define APPFW_LAYOUT_293_ITEMS 12u
-
-#define APPFW_LAYOUT_ITEM_SIZE 0x60ull
-
-#define APPFW_VIEW_FACTORY_1C3_OFF 0x26620E0ull
-#define APPFW_CTRL_FACTORY_1C3_OFF 0x24B2624ull
-#define APPFW_VIEW_FACTORY_293_OFF 0x25CB2ECull
-#define APPFW_CTRL_FACTORY_293_OFF 0x252DD08ull
-/* scr7001_1004 (screen 0x293) button-handler GOTs.  All four point into the
- * same controller region (0x29ebxxx); each corresponds to a physical key. */
-#define APPFW_GOT_BTN_CONFIRM 0x4ED84A0ull /* -> 0x29eb830 (fires on select) */
-#define APPFW_GOT_BTN_RIGHT   0x4E49748ull /* -> 0x29eb148 */
-#define APPFW_GOT_BTN_LEFT    0x4E548D0ull /* -> 0x29eb0c8 */
-#define APPFW_GOT_BTN_BACK    0x4E666F8ull /* -> 0x29ebb1c */
-#define APPFW_GOT_BTN_BACK2   0x4EDE688ull /* -> 0x29ec030 (wrapper calling 0x29ebb1c directly) */
-#define APPFW_GOT_1C3_CONFIRM 0x4EB0FE0ull /* -> 0x28fc214 (0x1C3 button confirm) */
-#define APPFW_293_GET_FOCUSED_ITEM_OFF 0x29EAAC4ull
-#define APPFW_GET_CUR_GROUP_OFF 0x2F731D8ull
-#define APPFW_GET_SEL_ROW_OFF 0x2F73228ull
-#define APPFW_GET_CUR_ITEM_OFF 0x2F73278ull
-#define APPFW_MENU_ITEM_IS_NAVIGABLE_OFF 0x22DC8BCull
-#define APPFW_MENU_ITEM_OPEN_OFF 0x22DC94Cull
-#define APPFW_MENU_ITEM_RESOLVE_SCREEN_OFF 0x22DC288ull
-/* scr7001_1004 low-level "open a screen by sid" primitive (0x29eab8c).  Native
- * confirm's LEAF branch (is_nav==0) reaches it via:
- *   sid = resolve_screen(id);  if sid not {0x42b,0x11e}:
- *   generic_open(ctrl, &{u32 sid, ..0}, &{0x42b,..}, &{0x42b,..}).
- * It dispatches on the per-view model *(ctrl+0x11b28) vtable[0/1] keyed by the
- * cursor ctrl+0x11b20, presenting `sid` through the page table — which is how
- * our already-hooked 0x1c3/0x293 factories render.  Pilot rows only ever fail at
- * the global is_nav(id) gate (our 0x1F00 collides with a native BRANCH id), so
- * we bypass that gate by calling generic_open directly with our computed sid.
- * 0x42b in the two trailing arg structs means "no second/third screen". */
-#define APPFW_293_GENERIC_OPEN_OFF 0x29EAB8Cull
-#define PILOT_GENERIC_OPEN_SKIP 0x42Bu
-/* scr7001_1004 embedded list-cursor object + commit primitives.  The native
- * RIGHT handler (0x29eb148) does `x0 = ctrl + 0x11b38; bl 0x2185b98`, proving
- * the row cursor lives INSIDE the controller at +0x11b38 and that a cursor
- * move (cursor_next/cursor_prev) is what commits firmware's internal
- * "current item" global.  On fresh list entry nothing commits that global, so
- * the FIRST confirm rebuilds its open-context from a stale cur_item and
- * re-opens the list (0x293) instead of the detail (0x1c3).  Within the cursor
- * obj: u32 row index at +328, u32 row count at +336. */
-#define APPFW_293_CURSOR_OBJ_OFF 0x11B38ull
-#define APPFW_CURSOR_NEXT_OFF 0x2185B98ull
-#define APPFW_CURSOR_PREV_OFF 0x2185B00ull
-#define APPFW_CURSOR_IDX_OFF 328ull
-#define APPFW_CURSOR_COUNT_OFF 336ull
-/* GOT the is_nav(0x22DC8BC)/resolve wrappers load their runtime menu-table
- * object from: `adrp 0x4E5B000; ldr x1,[x1,#1072]` => GOT vaddr 0x4E5B430,
- * which relocates to the table object base at static 0x4B4DBD0. */
-#define APPFW_GOT_ISNAV_TABLE 0x4E5B430ull
-
-#define APPFW_GOT_SET_STRING_RID 0x4F1FE98ull
-#define APPFW_GOT_SET_STRING_CSTR 0x4F1F010ull
-#endif
 
 #define VIEW_VTABLE_SLOTS 32u
 
@@ -298,26 +124,9 @@ static PilotUiPage g_pilot_root_page = {
     .build_dynamic = build_root_page,
 };
 
-#ifdef PILOT_MODEL_FX30
-static const uint32_t g_text_layout_indices[PILOT_TEXT_SLOTS_MAX] = {
-    7u,  /* No2_bodyinformation */
-    11u, /* No3_versionbody */
-    6u,  /* No4_updateversioninformation */
-    5u,  /* No5_updateversion */
-};
-#define DETAIL_UPDATE_BG_IDX 9u
-#define DETAIL_UPDATE_LBL_IDX 13u
-#else
-/* Slot indices in 0x4FD7130 (0x1C3) available for text components */
-static const uint32_t g_text_layout_indices[PILOT_TEXT_SLOTS_MAX] = {
-    6u,  /* No2_bodyinformation */
-    10u, /* No3_versionbody */
-    5u,  /* No4_lensinformation */
-    9u,  /* No5_versionlens */
-};
-#define DETAIL_UPDATE_BG_IDX 7u
-#define DETAIL_UPDATE_LBL_IDX 12u
-#endif
+/* Slot indices in detail layout available for text components (per-model target header) */
+static const uint32_t g_text_layout_indices[PILOT_TEXT_SLOTS_MAX] =
+    DETAIL_TEXT_LAYOUT_INDICES;
 
 static const PilotApi *g_api;
 static uintptr_t g_appfw_base;
