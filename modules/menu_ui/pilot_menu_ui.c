@@ -99,7 +99,7 @@
 #define APPFW_GOT_BTN_RIGHT   0x473EE48ull /* -> 0x259b568 (slot 0x1d0, cursor_next) */
 #define APPFW_GOT_BTN_LEFT    0x4793950ull /* -> 0x259b4d0 (slot 0x170, cursor_prev) */
 #define APPFW_GOT_BTN_BACK    0x47515F0ull /* -> 0x18981fc (slot 0x230, LEFT ev=0x6000f) */
-#define APPFW_GOT_BTN_BACK2   0x47199A0ull /* -> 0x1898188 (slot 0xc08, touch MENU ev=0x60000) */
+#define APPFW_GOT_BTN_BACK2   0x473E4A8ull /* -> 0x259b438 (slot 0x350, MENU -> generic_open(0x2e0)) */
 #define APPFW_GOT_BTN_BACK3   0x47380F0ull /* -> 0x18981ac (slot 0xbe8, touch back ev=0x60003) */
 #define APPFW_GOT_1C3_CONFIRM 0x47145A0ull
 #define APPFW_293_GET_FOCUSED_ITEM_OFF 0x259B0D0ull
