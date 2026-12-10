@@ -6,6 +6,39 @@
  * DLGREC1025 is not backed by a matching AP widget in the reported video
  * startup. Render only the selected view_string, with a small text profile.
  */
+#ifdef PILOT_MODEL_FX30
+/* ILME-FX30 6.01: scr0132_0001_presenter (LCD) & scr0132_0002_presenter (EVF/HDMI).
+ * Layout record stride is 0x58 bytes (vs 0x60 on A6700); view_string param starts
+ * at widget + 0x1B8 (vs 0x1D0 on A6700) and arg_count is at param + 0xAD0.
+ */
+#define APPFW_LV_LCD_VTABLE_UPDATE_OFF  0x440D430ull
+#define APPFW_LV_LCD_UPDATE_ORIG_OFF    0x20AE024ull
+#define APPFW_LV_EVF_VTABLE_UPDATE_OFF  0x4413E38ull
+#define APPFW_LV_EVF_UPDATE_ORIG_OFF    0x21227E0ull
+
+#define APPFW_LV_LCD_LAYOUT_GOT_OFF     0x47A7E58ull
+#define APPFW_LV_LCD_LAYOUT_OFF         0x44B3468ull
+#define APPFW_LV_EVF_LAYOUT_GOT_OFF     0x4742B60ull
+#define APPFW_LV_EVF_LAYOUT_OFF         0x44256A0ull
+#define APPFW_LV_LCD_TEXT_IDX           202u /* No984_IntervalshootingcancelguideMessage */
+#define APPFW_LV_EVF_TEXT_IDX           180u /* No583_IntervalshootingcancelguideMessage */
+#define APPFW_LV_LAYOUT_RECORD_STRIDE   0x58u
+
+#define APPFW_VIEW_MODEL_GET_OFF        0x1725F18ull
+#define APPFW_VIEW_STRING_PARAM_GET_OFF 0x1776AB4ull
+#define APPFW_VIEW_STRING_UPDATE_OFF    0x1777B60ull
+#define APPFW_VIEW_STRING_TYPE_OFF      0x78896B0ull
+#define APPFW_VIEW_WIDGET_COUNT_OFF     0x5DD0ull
+#define APPFW_VIEW_WIDGETS_OFF          0xA05DF8ull
+#define APPFW_VIEW_STRING_PARAM_OFF     0x1B8ull
+
+#define LV_TEXT_VISIBLE_OFF             0x2Cu
+#define LV_TEXT_RID_OFF                 0x30u
+#define LV_TEXT_CSTR_OFF                0x38u
+#define LV_TEXT_ARG_COUNT_OFF           0xAD0u
+#define LV_TEXT_GEOMETRY_OFF            0x18u
+#define LV_TEXT_FONTS_OFF               0x44u
+#else
 #define APPFW_LV_LCD_VTABLE_UPDATE_OFF  0x4C6DBF8ull
 #define APPFW_LV_LCD_UPDATE_ORIG_OFF    0x25D8960ull
 #define APPFW_LV_EVF_VTABLE_UPDATE_OFF  0x4C74600ull
@@ -17,6 +50,7 @@
 #define APPFW_LV_EVF_LAYOUT_OFF        0x4FD96B0ull
 #define APPFW_LV_LCD_TEXT_IDX          391u /* No1339_FooterTouchBackgroundDefocusSettingBeltValueName */
 #define APPFW_LV_EVF_TEXT_IDX          263u /* No583_IntervalshootingcancelguideMessage */
+#define APPFW_LV_LAYOUT_RECORD_STRIDE  0x60u
 
 #define APPFW_VIEW_MODEL_GET_OFF       0x19452F8ull
 #define APPFW_VIEW_STRING_PARAM_GET_OFF 0x19A61B0ull
@@ -32,6 +66,7 @@
 #define LV_TEXT_ARG_COUNT_OFF          0x328u
 #define LV_TEXT_GEOMETRY_OFF           0x18u
 #define LV_TEXT_FONTS_OFF              0x44u
+#endif
 #define PILOT_LV_TEXT_FONT_RID         0x0207A018u /* native movie recording-time font */
 #define PILOT_LV_TEXT_DEFAULT_FONT_RID 0x0207A000u
 
@@ -222,7 +257,7 @@ static void lv_apply_banner_common(void *presenter, int is_evf)
         goto done;
     }
 
-    uint8_t *record = layout + (uintptr_t)idx * 0x60u;
+    uint8_t *record = layout + (uintptr_t)idx * APPFW_LV_LAYOUT_RECORD_STRIDE;
     uint8_t *entry = model + (uintptr_t)idx * 0x18u;
     uintptr_t type_addr = g_appfw_base + APPFW_VIEW_STRING_TYPE_OFF;
     if (*(uintptr_t *)record != type_addr ||
@@ -242,7 +277,12 @@ static void lv_apply_banner_common(void *presenter, int is_evf)
                      "PILOT_LV_UI_BIND kind=%s idx=%u layout_cp=%u "
                      "widget=%p param=%p expected_param=%p count=%llu",
                      is_evf ? "EVF" : "LCD", idx,
-                     (unsigned)record[0x58u], widget, param,
+#ifdef PILOT_MODEL_FX30
+                     0u,
+#else
+                     (unsigned)record[0x58u],
+#endif
+                     widget, param,
                      widget ? (uint8_t *)widget + APPFW_VIEW_STRING_PARAM_OFF
                             : NULL,
                      (unsigned long long)count);

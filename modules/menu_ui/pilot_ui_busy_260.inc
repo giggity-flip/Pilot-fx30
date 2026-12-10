@@ -1,11 +1,19 @@
 /* Native 0x260 (scr7187_0004) Processing Dialog integration.
  * Included by pilot_menu_ui.c after pilot_ui_option_2a7.inc. */
 
+#ifdef PILOT_MODEL_FX30
+#define PILOT_BUSY_SCREEN_ID         0x243u
+#define PILOT_BUSY_MSG_RID           0x02006070u
+#define APPFW_CTRL_FACTORY_260_OFF   0x1FE5908ull
+#define APPFW_260_HANDLE_OFF         0x10F48ull
+#define APPFW_260_MGR_OFF            0x10F50ull
+#else
 #define PILOT_BUSY_SCREEN_ID         0x260u
 #define PILOT_BUSY_MSG_RID           0x0200606Cu
 #define APPFW_CTRL_FACTORY_260_OFF   0x250E390ull
 #define APPFW_260_HANDLE_OFF         0x11B20ull /* 0x11000 + 0xB20 (0x250dffc + 0x250e338) */
 #define APPFW_260_MGR_OFF            0x11B28ull /* 0x11000 + 0xB28 (0x250dffc + 0x250e340) */
+#endif
 
 static pthread_mutex_t g_busy_lock = PTHREAD_MUTEX_INITIALIZER;
 static ctrl_factory_fn g_orig_ctrl_factory_260;

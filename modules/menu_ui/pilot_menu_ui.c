@@ -20,13 +20,17 @@
 
 #ifdef PILOT_MODEL_FX30
 #define PILOT_GROUP_ID 0x4B7u
+#define PILOT_MAIN_MENU_SCREEN_ID 0x275u
 #define PILOT_LIST_SCREEN_ID 0x277u
 #define PILOT_DETAIL_SCREEN_ID 0x1A8u
+#define DETAIL_DIM_FLAG_OFF 0x6ECu
 #define SCREEN_NONE 0x407u
 #else
 #define PILOT_GROUP_ID 0x535u
+#define PILOT_MAIN_MENU_SCREEN_ID 0x292u
 #define PILOT_LIST_SCREEN_ID 0x293u
 #define PILOT_DETAIL_SCREEN_ID 0x1C3u
+#define DETAIL_DIM_FLAG_OFF 0x8FCu
 #define SCREEN_NONE 0x42Bu
 #endif
 #define PILOT_ITEM_ID_BASE 0x1F00u
@@ -1664,9 +1668,7 @@ static void bind_list_page_to_layout(const PilotUiPage *page)
     }
 }
 
-#ifndef PILOT_MODEL_FX30
 #include "pilot_lv_ui.inc"
-#endif
 
 #define PILOT_RID_OVERRIDES_MAX 16u
 
@@ -1830,11 +1832,10 @@ static void pilot_set_string_rid_hook(void *sprite, uint32_t rid)
 static void pilot_1c3_view_update_hook(void *view, uint32_t flag)
 {
     if (view && g_pilot_detail_active) {
-        /* 0x28FCC74 copies *(uint8_t *)(view + 0x8FC) to widget[7]+0x3F and
-         * widget[12]+0x341, which is the grayed-out/disabled visual state
-         * (1 = disabled/gray, 0 = normal active style). Keep it 0 so the
-         * toggle button renders with normal active appearance. */
-        *((uint8_t *)view + 0x8FCu) = 0u;
+        /* Copies *(uint8_t *)(view + DETAIL_DIM_FLAG_OFF) to the update button
+         * widgets' disabled/grayed-out visual state (1 = gray, 0 = normal).
+         * Keep it 0 so the toggle button renders with normal active style. */
+        *((uint8_t *)view + DETAIL_DIM_FLAG_OFF) = 0u;
     }
     if (g_orig_view_update_1c3)
         g_orig_view_update_1c3(view, flag);
@@ -1950,7 +1951,7 @@ static void *pilot_1c3_view_factory_hook(void *buf, void *arg1, void *arg2,
 
     g_active_1c3_view = ret;
     if (ret) {
-        *((uint8_t *)ret + 0x8FCu) = 0u;
+        *((uint8_t *)ret + DETAIL_DIM_FLAG_OFF) = 0u;
         uintptr_t *orig_vt = *(uintptr_t **)ret;
         if (!g_view_vtable_1c3_ready && orig_vt) {
             memcpy(g_view_vtable_1c3, orig_vt, sizeof(g_view_vtable_1c3));
@@ -2620,12 +2621,8 @@ static uint32_t pilot_1c3_confirm_hook(void *ctrl, void *ev)
 {
     if (g_pilot_detail_active && g_detail_has_toggle && ctrl && g_appfw_base) {
         void *cursor = (uint8_t *)ctrl + APPFW_293_CURSOR_OBJ_OFF;
-#ifdef PILOT_MODEL_FX30
-        uint32_t index = *(const uint32_t *)((const uint8_t *)cursor + APPFW_CURSOR_IDX_OFF);
-#else
         uint32_t index = ((pilot_cursor_index_fn)(g_appfw_base +
                            APPFW_CURSOR_GET_INDEX_OFF))(cursor);
-#endif
         if (index == DETAIL_UPDATE_BG_IDX) {
             if (g_detail_module_index >= 0 &&
                 (size_t)g_detail_module_index < g_mod_count) {
@@ -2791,6 +2788,11 @@ static PilotStatus install_pilot_menu_ui(void)
         return PILOT_STATUS_IO;
     }
 
+    if (got_menu_val != g_appfw_base + APPFW_MENU_TABLE_OFF &&
+        got_page_val != g_appfw_base + APPFW_PAGE_TABLE_OFF) {
+        ui_log("PILOT_UI_INFO already installed (GOT patched)");
+        return PILOT_STATUS_OK;
+    }
     if (got_menu_val != g_appfw_base + APPFW_MENU_TABLE_OFF ||
         got_page_val != g_appfw_base + APPFW_PAGE_TABLE_OFF ||
 #ifdef PILOT_MODEL_FX30
@@ -2880,18 +2882,14 @@ static PilotStatus install_pilot_menu_ui(void)
     *(uintptr_t *)(entry_1c3 + 0x00ull) = (uintptr_t)pilot_1c3_view_factory_hook;
     *(uintptr_t *)(entry_1c3 + 0x08ull) = (uintptr_t)pilot_1c3_ctrl_factory_hook;
 
-#ifndef PILOT_MODEL_FX30
     uint8_t *entry_292 =
-        g_page_table + 0x292ull * APPFW_PAGE_ENTRY_SIZE;
+        g_page_table + PILOT_MAIN_MENU_SCREEN_ID * APPFW_PAGE_ENTRY_SIZE;
     uintptr_t orig_292_ctrl = *(uintptr_t *)(entry_292 + 0x08ull);
     if (orig_292_ctrl) {
         g_orig_ctrl_factory_292 = (ctrl_factory_fn)orig_292_ctrl;
         *(uintptr_t *)(entry_292 + 0x08ull) =
             (uintptr_t)pilot_292_ctrl_factory_hook;
     }
-#else
-    (void)pilot_292_ctrl_factory_hook;
-#endif
 
     uint8_t *entry_293 =
         g_page_table + PILOT_LIST_SCREEN_ID * APPFW_PAGE_ENTRY_SIZE;
@@ -2902,7 +2900,6 @@ static PilotStatus install_pilot_menu_ui(void)
     *(uintptr_t *)(entry_293 + 0x00ull) = (uintptr_t)pilot_293_view_factory_hook;
     *(uintptr_t *)(entry_293 + 0x08ull) = (uintptr_t)pilot_293_ctrl_factory_hook;
 
-#ifndef PILOT_MODEL_FX30
     uint8_t *entry_260 =
         g_page_table + PILOT_BUSY_SCREEN_ID * APPFW_PAGE_ENTRY_SIZE;
     uintptr_t orig_260_ctrl = *(uintptr_t *)(entry_260 + 0x08ull);
@@ -2911,9 +2908,6 @@ static PilotStatus install_pilot_menu_ui(void)
         *(uintptr_t *)(entry_260 + 0x08ull) =
             (uintptr_t)pilot_260_ctrl_factory_hook;
     }
-#else
-    (void)pilot_260_ctrl_factory_hook;
-#endif
 
     /* 5. Hook TextSprite::setString(uint32_t) */
     void *sym_rid = dlsym(RTLD_DEFAULT, "_ZN2ux6gfxeng10TextSprite9setStringEj");
@@ -3031,12 +3025,8 @@ static PilotStatus install_pilot_menu_ui(void)
         return st;
     }
 
-#ifndef PILOT_MODEL_FX30
     (void)install_pilot_option_2a7();
     install_pilot_lv_ui();
-#else
-    (void)install_pilot_option_2a7;
-#endif
 
     ui_log("PILOT_UI_READY group=0x535 list=0x293 detail=0x1c3 nav=lifecycle-v1 focus=typed-layout-v2 lv=text-widget-v5");
     return PILOT_STATUS_OK;
