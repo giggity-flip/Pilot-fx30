@@ -95,11 +95,12 @@
 #define APPFW_VIEW_FACTORY_293_OFF 0x212F288ull
 #define APPFW_CTRL_FACTORY_293_OFF 0x20067E4ull
 
-#define APPFW_GOT_BTN_CONFIRM 0x4799DC0ull
-#define APPFW_GOT_BTN_RIGHT   0x473E4A8ull
-#define APPFW_GOT_BTN_LEFT    0x4706080ull
-#define APPFW_GOT_BTN_BACK    0x477AAA0ull
-#define APPFW_GOT_BTN_BACK2   0x47C1F28ull
+#define APPFW_GOT_BTN_CONFIRM 0x4799DC0ull /* -> 0x259b274 (slot 0x2f0) */
+#define APPFW_GOT_BTN_RIGHT   0x473EE48ull /* -> 0x259b568 (slot 0x1d0, cursor_next) */
+#define APPFW_GOT_BTN_LEFT    0x4793950ull /* -> 0x259b4d0 (slot 0x170, cursor_prev) */
+#define APPFW_GOT_BTN_BACK    0x47515F0ull /* -> 0x18981fc (slot 0x230, LEFT ev=0x6000f) */
+#define APPFW_GOT_BTN_BACK2   0x47199A0ull /* -> 0x1898188 (slot 0xc08, touch MENU ev=0x60000) */
+#define APPFW_GOT_BTN_BACK3   0x47380F0ull /* -> 0x18981ac (slot 0xbe8, touch back ev=0x60003) */
 #define APPFW_GOT_1C3_CONFIRM 0x47145A0ull
 #define APPFW_293_GET_FOCUSED_ITEM_OFF 0x259B0D0ull
 #define APPFW_GET_CUR_GROUP_OFF 0x29338E8ull
@@ -432,6 +433,9 @@ static ctrl_event_fn g_orig_btn_right;
 static ctrl_event_fn g_orig_btn_left;
 static ctrl_event_fn g_orig_btn_back;
 static ctrl_event_fn g_orig_btn_back2;
+#ifdef PILOT_MODEL_FX30
+static ctrl_event_fn g_orig_btn_back3;
+#endif
 static ctrl_event_fn g_orig_1c3_confirm;
 static text_set_rid_fn g_orig_set_string_rid;
 static text_set_cstr_fn g_orig_set_string_cstr;
@@ -2734,6 +2738,13 @@ static uint32_t pilot_btn_back2(void *ctrl, void *ev)
 }
 
 #ifdef PILOT_MODEL_FX30
+static uint32_t pilot_btn_back3(void *ctrl, void *ev)
+{
+    return pilot_btn_back_common(ctrl, ev, g_orig_btn_back3, "btn_back3");
+}
+#endif
+
+#ifdef PILOT_MODEL_FX30
 static uintptr_t g_fx30_nonsetting_array[0x2000] __attribute__((aligned(16)));
 #endif
 
@@ -2943,6 +2954,18 @@ static PilotStatus install_pilot_menu_ui(void)
                         (uintptr_t)pilot_btn_back);
     (void)patch_got_ptr(g_appfw_base + APPFW_GOT_BTN_BACK2, got_btn_back2,
                         (uintptr_t)pilot_btn_back2);
+#ifdef PILOT_MODEL_FX30
+    {
+        uintptr_t got_b3 = 0;
+        if (g_api->memory_read(g_appfw_base + APPFW_GOT_BTN_BACK3,
+                               &got_b3, sizeof(got_b3)) == PILOT_STATUS_OK &&
+            got_b3) {
+            g_orig_btn_back3 = (ctrl_event_fn)got_b3;
+            (void)patch_got_ptr(g_appfw_base + APPFW_GOT_BTN_BACK3, got_b3,
+                                (uintptr_t)pilot_btn_back3);
+        }
+    }
+#endif
     (void)patch_got_ptr(g_appfw_base + APPFW_GOT_1C3_CONFIRM, got_1c3_confirm,
                         (uintptr_t)pilot_1c3_confirm_hook);
 
