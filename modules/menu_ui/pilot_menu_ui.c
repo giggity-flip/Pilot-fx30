@@ -876,10 +876,13 @@ static const PilotUiPage *build_root_page(void *user)
     g_pilot_version_page.title = s->version_title;
     if (!g_mods_loaded) {
         char json[2048];
-        if (read_modules_json_fsys(json, sizeof(json)))
+        if (read_modules_json_fsys(json, sizeof(json))) {
             parse_modules_json(json);
-        else
+            if (g_mod_count > 0)
+                g_mods_loaded = 1;
+        } else {
             g_mod_count = 0;
+        }
 
         if (g_mod_count == 0) {
             snprintf(g_mod_names[0], sizeof(g_mod_names[0]), "pilot_menu_ui.so");
@@ -902,7 +905,39 @@ static const PilotUiPage *build_root_page(void *user)
                 snprintf(g_mod_desc_bufs[i], sizeof(g_mod_desc_bufs[i]),
                          "%s", dreg->desc);
         }
-        g_mods_loaded = 1;
+    }
+
+    /* Ensure any module that registered options dynamically (e.g. when
+     * modules.json wasn't mounted yet at early init) appears in the root list. */
+    for (size_t r = 0; r < g_opt_registry_count && g_mod_count < PILOT_LIST_ITEMS_MAX - 1u; ++r) {
+        const char *rname = g_opt_registry[r].module_name;
+        if (!rname[0])
+            continue;
+        int found = 0;
+        for (size_t i = 0; i < g_mod_count; ++i) {
+            if (strcmp(g_mod_names[i], rname) == 0 ||
+                (strncmp(g_mod_names[i], "pilot_menu_ui", 13) == 0 &&
+                 strncmp(rname, "pilot_menu_ui", 13) == 0)) {
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            size_t idx = g_mod_count++;
+            snprintf(g_mod_names[idx], sizeof(g_mod_names[idx]), "%.63s", rname);
+            g_mod_enabled[idx] = 1;
+            g_mod_titles[idx][0] = '\0';
+            g_mod_desc_bufs[idx][0] = '\0';
+            format_default_module_title(g_mod_names[idx],
+                                        g_mod_titles[idx],
+                                        sizeof(g_mod_titles[idx]));
+            snprintf(g_mod_desc_bufs[idx], sizeof(g_mod_desc_bufs[idx]),
+                     "%s", s->no_description);
+            PilotModDescReg *dreg = find_module_desc_reg(g_mod_names[idx]);
+            if (dreg && dreg->active)
+                snprintf(g_mod_desc_bufs[idx], sizeof(g_mod_desc_bufs[idx]),
+                         "%s", dreg->desc);
+        }
     }
 
     size_t count = 0;
@@ -976,6 +1011,12 @@ static PilotModOptReg *find_module_opt_reg(const char *module_name)
     for (size_t i = 0; i < g_opt_registry_count; ++i) {
         if (strcmp(g_opt_registry[i].module_name, module_name) == 0)
             return &g_opt_registry[i];
+    }
+    if (strncmp(module_name, "pilot_menu_ui", 13) == 0) {
+        for (size_t i = 0; i < g_opt_registry_count; ++i) {
+            if (strcmp(g_opt_registry[i].module_name, "pilot_menu_ui.so") == 0)
+                return &g_opt_registry[i];
+        }
     }
     return NULL;
 }
